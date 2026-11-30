@@ -12,14 +12,23 @@ from src.utils.paths import timestamp, mode_tag
 
 @dataclass(frozen=True)
 class EvalHeader:
+    """Names and inflow settings shared by saved evaluation outputs."""
+
     fecha: str
     mode_tag_str: str
     deterministico: int
     mode_eval: str
 
 def build_eval_header_from_env(*, env, mode_eval: str, multiple_seeds: bool) -> EvalHeader:
-    """
-    Para agentes que tienen env: arma fecha + mode_tag_str.
+    """Build an output header using the settings of an initialized environment.
+
+    Args:
+        env: Gymnasium environment, possibly wrapped.
+        mode_eval: Inflow mode used for evaluation.
+        multiple_seeds: Whether output names should identify a multi-seed run.
+
+    Returns:
+        Evaluation timestamp, mode tag, and normalized inflow settings.
     """
     inner = env.unwrapped
     deterministico = int(getattr(inner, "DETERMINISTICO", 0))
@@ -41,6 +50,8 @@ def build_eval_header_from_env(*, env, mode_eval: str, multiple_seeds: bool) -> 
 
 @dataclass(frozen=True)
 class EvalContext:
+    """Metadata and environment factories for a vectorized SB3 evaluation."""
+
     fecha: str
     mode_tag_str: str
     deterministico: int
@@ -56,11 +67,18 @@ def build_sb3_eval_context(
     seed = None,
     multiple_seeds: bool = False
 ) -> EvalContext:
-    """
-    Para PPO/A2C:
-    - arma env_fns (n envs)
-    - crea un env temporal para leer si es deterministico (y validar modo)
-    - arma fecha + mode_tag_str
+    """Create reproducibly seeded environment factories for PPO/A2C evaluation.
+
+    Args:
+        alg: ``"ppo"`` or ``"a2c"``.
+        n_envs: Number of environments to construct.
+        mode_eval: Stochastic inflow mode, either ``"markov"`` or ``"historico"``.
+        deterministico: ``1`` selects deterministic inflows.
+        seed: Optional base seed; each environment receives a consecutive seed.
+        multiple_seeds: Whether the output mode tag represents seed aggregation.
+
+    Returns:
+        Context containing the environment factories and output metadata.
     """
     from src.environment.env_factory import make_eval_env
 

@@ -11,6 +11,7 @@ from src.utils.config import (
 )
 
 def main():
+    """Generate processed Claire inflows, hydrology classes, and Markov matrices."""
     print("Procesando datos de aportes de Claire...")
 
     # Levantar datos históricos crudos
@@ -70,10 +71,12 @@ def main():
 
     # Calcular matrices de transición semana a semana
     def matriz_transicion(origen, destino, clases):
+        """Estimate row-normalized transition probabilities between classes."""
         matriz = np.zeros((clases, clases), dtype=int)
         for o, d in zip(origen, destino):
             if pd.notna(o) and pd.notna(d):
                 matriz[int(o), int(d)] += 1
+        # Each origin class becomes a probability distribution over destination classes.
         matriz_pct = matriz / matriz.sum(axis=1, keepdims=True)
         return matriz_pct
 

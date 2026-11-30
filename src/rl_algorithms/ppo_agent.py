@@ -32,6 +32,14 @@ class PPOAgent:
     Clase para entrenar y evaluar PPO en el entorno Hydro-Thermal Continuo.
     """
     def __init__(self, modo="ppo", n_envs=16, deterministico=0, seed=None):
+        """Create a recurrent PPO agent and configure its training environments.
+
+        Args:
+            modo: Algorithm label used when naming saved artifacts.
+            n_envs: Number of vectorized training environments.
+            deterministico: ``1`` selects deterministic inflows.
+            seed: Optional random seed.
+        """
         print(f"Inicializando agente PPO con modo={modo}, n_envs={n_envs}, deterministico={deterministico}, seed={seed}")
         self.alg = modo
         self.n_envs = n_envs
@@ -41,11 +49,13 @@ class PPOAgent:
         self.seed = seed
 
     def train(self, total_episodes=2000, hparams=None, extra_callback=None):
-        """
-        Entrena el agente.
-        total_episodes: Número total de episodios para entrenar. 
-        hparams: Diccionario de hiperparámetros sugeridos por Optuna.
-        extra_callback: Callback de Optuna para pruning.
+        """Train recurrent PPO and save the model and observation normalization.
+
+        Args:
+            total_episodes: Number of episodes used to calculate training steps.
+            hparams: Reserved for tuning integration; current PPO parameters are
+                configured in this method.
+            extra_callback: Optional callback, such as an Optuna pruning callback.
         """
 
         print("Comienzo de entrenamiento PPO...")
@@ -128,6 +138,16 @@ class PPOAgent:
         print(f"Entrenamiento completado en {dt:.2f} minutos")
 
     def load(self, model_path: Path, path_vec_normalize: Path | None = None, mode_eval="historico", n_envs=8, eval_seed=None, multiple_seeds=False):
+        """Load a saved policy and prepare its normalized evaluation environment.
+
+        Args:
+            model_path: Saved Stable-Baselines3 model path, without ``.zip``.
+            path_vec_normalize: Required path to the saved ``VecNormalize`` state.
+            mode_eval: Stochastic evaluation inflow mode.
+            n_envs: Number of evaluation environments.
+            eval_seed: Optional base seed for the environments.
+            multiple_seeds: Mark output metadata as a multi-seed run.
+        """
         print(f"Cargando modelo PPO desde {model_path.name}")
         self.model = load_sb3_model(RecurrentPPO, model_path)
         print("Modelo cargado.")
@@ -158,6 +178,18 @@ class PPOAgent:
         mode_eval="historico",
         eval_seed=None
     ):
+        """Run sliding-window policy evaluation and save the resulting CSVs.
+
+        Args:
+            n_eval_episodes: Number of evaluation windows.
+            window_weeks: Maximum length of each evaluation window.
+            stride_weeks: Week offset between consecutive window starts.
+            mode_eval: Stochastic evaluation inflow mode.
+            eval_seed: Optional seed used when creating the evaluation context.
+
+        Returns:
+            Per-time-step average results and all collected step records.
+        """
         if self.model is None:
             raise RuntimeError("Primero cargar o entrenar el modelo PPO.")
         
@@ -265,6 +297,19 @@ class PPOAgent:
         mode_eval="historico",
         seeds=None
     ): 
+        """Evaluate the latest saved policy for each seed and aggregate results.
+
+        Args:
+            n_eval_episodes: Number of evaluation windows per seed.
+            window_weeks: Maximum length of each evaluation window.
+            stride_weeks: Week offset between consecutive window starts.
+            n_envs: Number of evaluation environments per seed.
+            mode_eval: Stochastic evaluation inflow mode.
+            seeds: Required collection of evaluation seeds.
+
+        Returns:
+            Aggregated average results and step records across seeds.
+        """
         resultados = {}
         if seeds is None: 
             raise ValueError("Se debe proporcionar una lista de semillas para la evaluación múltiple.")
@@ -324,6 +369,7 @@ class PPOAgent:
         return df_avg_mean, df_all_mean
     
     def close_env(self):
+        """Close the current vector environment and release its resources."""
         if self.vec_env is not None:
             self.vec_env.close()
             print("Entorno de evaluación (VecNormalize) cerrado correctamente.")

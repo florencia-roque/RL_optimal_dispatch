@@ -16,6 +16,12 @@ from src.utils.config import (
 from src.utils.io import leer_archivo
 
 class HydroThermalEnvCont(gym.Env):
+    """Continuous-action Gymnasium environment for weekly Claire dispatch.
+
+    The observation contains reservoir volume, hydrological class, and time;
+    the scalar action is the fraction of the reservoir's weekly turbine limit.
+    """
+
     T0 = 0
     T_MAX = 156
     N_HIDRO = 5
@@ -103,6 +109,11 @@ class HydroThermalEnvCont(gym.Env):
         self.esc_sorteado = 0
 
     def reset(self, seed=None, options=None):
+        """Start a new episode and return its observation and initial metadata.
+
+        ``options["start_week"]`` selects a historical starting week, which is
+        used by the sliding-window evaluator.
+        """
         # IMPORTANTE: inicializa el RNG del entorno
         actual_seed = seed if seed is not None else self.SEED
         super().reset(seed=actual_seed)
@@ -174,6 +185,8 @@ class HydroThermalEnvCont(gym.Env):
             # Calculo la media de los aportes para la semana y eshy actual
             aportes_promedio = np.mean(aportes) # hm3/h
 
+            # Restrict the sample to chronicles close to this week's class mean,
+            # then draw one inflow so the Markov class and continuous flow agree.
             rango_valido_inf = aportes_promedio - aportes_promedio * 0.05
             rango_valido_sup = aportes_promedio + aportes_promedio * 0.05
 
@@ -268,6 +281,11 @@ class HydroThermalEnvCont(gym.Env):
         return ingreso_exportacion, costo_termico, energia_exportada, energia_termico_bajo, energia_termico_alto, energia_hidro
 
     def step(self, action):
+        """Apply a turbine fraction and advance the dispatch simulation by a week.
+
+        Returns the next observation, reward in million USD, termination flags,
+        and dispatch diagnostics in the Gymnasium step format.
+        """
         # Validar que la accion este en el espacio valido
         action = np.array(action, dtype=np.float32).reshape(1,)
         assert self.action_space.contains(action), f"Acción inválida: {action}. Debe estar en {self.action_space}"
@@ -336,6 +354,7 @@ class HydroThermalEnvCont(gym.Env):
         return self._get_obs(), reward, terminated, truncated, info
     
     def render(self, mode=None):
+        """Render the current reservoir state as text or an RGB image."""
         current_mode = mode if mode is not None else getattr(self, "render_mode", "human")
         if current_mode == 'human':
             print(f"Semana {self.tiempo}:")

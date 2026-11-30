@@ -8,7 +8,7 @@ Uso:
     python compute_metrics.py --alg a2c --modo-eval historico
     python compute_metrics.py --alg ql  --modo-eval historico
 
-ACTUALMENTE EN DESUSO (DIC 2025) - ver README para más detalles.
+Legacy standalone evaluation/metrics entry point; use ``main.py`` for new runs.
 """
 
 from __future__ import annotations
@@ -21,6 +21,7 @@ from src.utils.metrics import compute_all_metrics
 from src.utils.paths import get_latest_model
 
 def parse_args():
+    """Parse command-line options for the legacy evaluation workflow."""
     parser = argparse.ArgumentParser(description="Calcular métricas de un modelo entrenado.")
 
     parser.add_argument("--alg", type=str, choices=["ppo", "a2c", "ql"], required=True)
@@ -57,6 +58,7 @@ def _latest_paths(alg: str):
     return out, None
 
 def main():
+    """Evaluate the latest saved model and report its computed metrics."""
     args = parse_args()
 
     # ===============================

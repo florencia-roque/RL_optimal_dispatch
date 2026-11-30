@@ -1,9 +1,7 @@
 # extra/assistant.py
 """
-Interfaz interactiva para ejecutar PPO, A2C o Q-learning.
-Permite entrenar o evaluar modelos guardados.
-
-ACTUALMENTE EN DESUSO (DIC 2025) - ver README para más detalles.
+Legacy interactive interface for running PPO, A2C, or Q-learning.
+Use ``python -m main`` for the supported command-line workflow.
 """
 
 from __future__ import annotations
@@ -20,6 +18,7 @@ from src.utils.metrics import compute_all_metrics
 # ============================================================
 
 def menu_select(prompt, options):
+    """Display a numbered menu and return the selected option."""
     print("\n" + prompt)
     for i, opt in enumerate(options, start=1):
         print(f"{i}. {opt}")
@@ -41,6 +40,7 @@ def list_models(alg: str):
 # ============================================================
 
 def main():
+    """Run the legacy interactive training/evaluation menu."""
     print("\n========== DESPACHO HIDRO-TÉRMICO - INTERFAZ RL ==========\n")
 
     # Elegir algoritmo

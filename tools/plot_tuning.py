@@ -7,6 +7,7 @@ import glob
 import os
 
 def plot_latest_tuning():
+    """Plot and report the newest Optuna tuning CSV under ``results/tuning``."""
     # Busca el archivo CSV más reciente
     list_of_files = glob.glob('results/tuning/*.csv')
     if not list_of_files:

@@ -144,6 +144,11 @@ def save_scenarios(dfs_escenarios: Iterable[pd.DataFrame], carpeta: Path,
 def save_run_artifacts(model: Any, model_path: Path,
                        vecnorm: Any | None = None,
                        vecnorm_path: Path | None = None) -> None:
+    """Save an SB3 model and, when provided, its VecNormalize statistics.
+
+    Normalization data is written only when both the object and its path are
+    supplied.
+    """
     save_sb3_model(model, model_path)
     if vecnorm is not None and vecnorm_path is not None:
         save_vecnormalize(vecnorm, vecnorm_path)

@@ -132,9 +132,11 @@ class LivePlotCallback(BaseCallback, _LivePlotBase):
     Requiere que el env esté envuelto con Monitor/VecMonitor para que aparezca "episode".
     """
     def __init__(self, verbose: int = 0, window: int = 100, refresh_every: int = 10, title: Optional[str] = None, filename: str = "figures/sb3/training", expected_total_episodes: Optional[int] = None):
+        """Initialize a live reward plot for SB3 episode-monitor records."""
         super().__init__(verbose=verbose)
         self._init_plot(window=window, refresh_every=refresh_every, title=title, filename=filename, expected_total_episodes=expected_total_episodes)
     def _on_step(self) -> bool:
+        """Collect completed episode rewards and refresh the plot if scheduled."""
         infos = self.locals.get("infos", [])
         for info in infos:
             ep = info.get("episode")
@@ -148,8 +150,12 @@ class LiveRewardPlotter(_LivePlotBase):
     Para Q-learning
     """
     def __init__(self, window: int = 100, refresh_every: int = 10, title: Optional[str] = None, filename: str = "figures/ql/training", expected_total_episodes: Optional[int] = None):
+        """Initialize a live reward plot for manually trained Q-learning."""
         self._init_plot(window=window, refresh_every=refresh_every, title=title, filename=filename, expected_total_episodes=expected_total_episodes)
     def update(self, r: float) -> None:
+        """Add one completed episode's reward to the plot."""
         self._append_reward(float(r))
         self._refresh_plot()
-    def close(self) -> None: self._save_and_close()
+    def close(self) -> None:
+        """Save the reward CSV and plot, then release the figure."""
+        self._save_and_close()

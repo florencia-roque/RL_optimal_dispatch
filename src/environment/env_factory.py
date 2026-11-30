@@ -21,7 +21,18 @@ def _normalize_alg(alg: str) -> str:
     return a
 
 def make_base_env(alg: str, modo: str, seed=None, is_eval: bool = False):
-    """Crea el entorno base (tipo de env + wrappers + TimeLimit)"""
+    """Create the Gymnasium environment and apply algorithm-specific wrappers.
+
+    Args:
+        alg: Algorithm name or Q-learning alias.
+        modo: Inflow mode, either ``"markov"`` or ``"historico"``.
+        seed: Optional random seed for the environment.
+        is_eval: Select sequential rather than random scenario sampling.
+
+    Returns:
+        The base environment wrapped with a time limit and, for PPO/A2C,
+        flattened observations and a remaining-time feature.
+    """
     alg_n = _normalize_alg(alg)
 
     if alg_n in {"ppo", "a2c"}:
@@ -51,7 +62,16 @@ def make_base_env(alg: str, modo: str, seed=None, is_eval: bool = False):
 # -----------------------------------------------------------------------------
 
 def make_train_env(alg: str, deterministico: int = 0, seed: int = None):
-    """Entorno para ENTRENAMIENTO"""
+    """Build a training environment, using Markov inflows when stochastic.
+
+    Args:
+        alg: Algorithm name or Q-learning alias.
+        deterministico: ``1`` for deterministic inflows, otherwise stochastic.
+        seed: Optional random seed.
+
+    Returns:
+        A wrapped Gymnasium environment configured for training.
+    """
     env = make_base_env(alg, "markov", seed=seed, is_eval=False)
     inner = env.unwrapped
 
@@ -64,20 +84,17 @@ def make_train_env(alg: str, deterministico: int = 0, seed: int = None):
     return env
 
 def make_eval_env(alg: str, modo: str, deterministico: int = 0, seed: int = None):
-    """Entorno para EVALUACIÓN.
+    """Build an evaluation environment for the requested inflow source.
 
-    Parameters
-    ----------
-    alg:
-        'ppo' | 'a2c' | 'ql' (alias aceptados).
+    Args:
+        alg: Algorithm name or Q-learning alias.
+        modo: Stochastic inflow mode, ``"markov"`` or ``"historico"``.
+        deterministico: ``1`` to use the deterministic inflow series.
+        seed: Optional random seed.
 
-    modo:
-        - 'markov' / 'historico': fuerza el modo.
-
-    Returns
-    -------
-    env: gymnasium.Env
-        Environment ya envuelto con TimeLimit (+ wrappers si aplica).
+    Returns:
+        Wrapped Gymnasium environment. When deterministic inflows are selected,
+        ``modo`` does not affect the inflow source.
     """
     env = make_base_env(alg, modo, seed=seed, is_eval=True)
     inner = env.unwrapped

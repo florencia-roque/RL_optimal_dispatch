@@ -31,10 +31,14 @@ class A2CAgent:
     """
 
     def __init__(self, modo="a2c", n_envs=8, use_subproc=True, deterministico=0, seed=None):
-        """
-        modo: string del algoritmo (siempre 'a2c')
-        n_envs: número de entornos paralelos
-        use_subproc: True para SubprocVecEnv, False para DummyVecEnv
+        """Create an A2C agent and configure its vectorized environments.
+
+        Args:
+            modo: Algorithm label used when naming saved artifacts.
+            n_envs: Number of parallel environments.
+            use_subproc: Legacy option; training currently uses ``DummyVecEnv``.
+            deterministico: ``1`` selects deterministic inflows.
+            seed: Optional random seed.
         """
         self.alg = modo
         self.n_envs = n_envs
@@ -49,11 +53,12 @@ class A2CAgent:
     # ============================================================
 
     def train(self, total_episodes=2000, hparams=None, extra_callback=None):
-        """
-        Entrena el agente.
-        total_episodes: Número total de episodios para entrenar. 
-        hparams: Diccionario de hiperparámetros sugeridos por Optuna.
-        extra_callback: Callback de Optuna para pruning.
+        """Train A2C and save the model and observation normalization state.
+
+        Args:
+            total_episodes: Number of episodes used to calculate training steps.
+            hparams: Optional dictionary overriding supported A2C hyperparameters.
+            extra_callback: Optional callback, such as an Optuna pruning callback.
         """
 
         print("Comienzo de entrenamiento A2C...")
@@ -118,6 +123,19 @@ class A2CAgent:
     # ============================================================
 
     def load(self, model_path: Path, path_vec_normalize: Path | None = None, mode_eval="historico", n_envs=8, eval_seed=None, multiple_seeds=False):
+        """Load a saved A2C policy and prepare its evaluation environments.
+
+        Args:
+            model_path: Saved Stable-Baselines3 model path.
+            path_vec_normalize: Unused; A2C evaluation uses unnormalized envs.
+            mode_eval: Stochastic evaluation inflow mode.
+            n_envs: Number of evaluation environments.
+            eval_seed: Optional base seed for the environments.
+            multiple_seeds: Mark output metadata as a multi-seed run.
+
+        Returns:
+            The vectorized evaluation environment.
+        """
         print(f"Cargando modelo A2C desde {model_path}...")
         self.model = load_sb3_model(A2C, model_path)
         print("Modelo cargado.")
@@ -142,7 +160,18 @@ class A2CAgent:
         mode_eval="historico",
         eval_seed=None
     ):
-        
+        """Run sliding-window policy evaluation and save the resulting CSVs.
+
+        Args:
+            n_eval_episodes: Number of evaluation windows.
+            window_weeks: Maximum length of each evaluation window.
+            stride_weeks: Week offset between consecutive window starts.
+            mode_eval: Stochastic evaluation inflow mode.
+            eval_seed: Optional seed used when creating the evaluation context.
+
+        Returns:
+            Per-time-step average results and all collected step records.
+        """
         if self.model is None:
             raise RuntimeError("Primero cargar o entrenar el modelo A2C.")
 
@@ -216,6 +245,19 @@ class A2CAgent:
         mode_eval="historico",
         seeds=None
     ): 
+        """Evaluate the latest saved policy for each seed and aggregate results.
+
+        Args:
+            n_eval_episodes: Number of evaluation windows per seed.
+            window_weeks: Maximum length of each evaluation window.
+            stride_weeks: Week offset between consecutive window starts.
+            n_envs: Number of evaluation environments per seed.
+            mode_eval: Stochastic evaluation inflow mode.
+            seeds: Required collection of evaluation seeds.
+
+        Returns:
+            Aggregated average results and step records across seeds.
+        """
         resultados = {}
         if seeds is None: 
             raise ValueError("Se debe proporcionar una lista de semillas para la evaluación múltiple.")

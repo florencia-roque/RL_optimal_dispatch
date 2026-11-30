@@ -14,6 +14,7 @@ class StaticTrainingPlotter:
     """
     
     def __init__(self, csv_path: str):
+        """Load a callback-generated training-reward CSV."""
         self.csv_path = Path(csv_path)
         if not self.csv_path.exists():
             raise FileNotFoundError(f"No se encontró el archivo: {csv_path}")

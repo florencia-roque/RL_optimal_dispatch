@@ -24,6 +24,9 @@ def save_eval_outputs(
     `estados_cols` depende del env:
       - SB3 continuo: ["volumen", ...]
       - QL tabular:  ["volumen_discreto", ...]
+
+    Returns:
+        Total reward, output directory paths, and standard summary CSV paths.
     """
     
     # Directorios / paths

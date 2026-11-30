@@ -15,6 +15,7 @@ class ComparativeTrainingPlotter:
     """
     
     def __init__(self, ppo_csv_path: str, ql_csv_path: str):
+        """Load PPO and Q-learning reward CSVs for comparison."""
         self.ppo_csv_path = Path(ppo_csv_path)
         self.ql_csv_path = Path(ql_csv_path)
         

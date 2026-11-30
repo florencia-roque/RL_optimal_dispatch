@@ -27,6 +27,22 @@ def evaluar_sb3_parallel_sliding(
     deterministic: bool = True,
     vec_env = None,
 ):
+    """Evaluate an SB3 model over fixed-length, overlapping environment windows.
+
+    Each episode starts ``stride_weeks`` after the previous one and is limited
+    to ``window_weeks`` steps. Environments are reused as episodes complete.
+
+    Args:
+        model: Stable-Baselines3 model with a ``predict`` method.
+        n_eval_episodes: Number of evaluation windows to run.
+        window_weeks: Maximum number of steps in each window.
+        stride_weeks: Spacing, in weeks, between consecutive window starts.
+        deterministic: Whether model prediction uses deterministic actions.
+        vec_env: Initialized SB3 vector environment.
+
+    Returns:
+        A tuple of per-time-step average results and all collected step records.
+    """
     n_envs = vec_env.num_envs
 
     next_episode_id = 0
@@ -112,7 +128,7 @@ def evaluar_sb3_parallel_sliding(
         real_done = dones_np.astype(bool)
         done_now = np.logical_or(real_done, forced_done)
 
-        # Para LSTM: donde arranca episodio nuevo en el próximo paso
+        # Recurrent policies use episode_start to reset hidden state at window boundaries.
         episode_start = done_now.copy()
 
         # -----------------------
@@ -152,7 +168,8 @@ def evaluar_sb3_parallel_sliding(
                 active_episode_id[i] = -1
                 steps_left[i] = window_weeks
 
-            # Reemplazar obs del env reseteado
+            # VecEnv's step output is already normalized; explicit resets are raw,
+            # so normalize only the observations inserted at these boundaries.
             if isinstance(obs_next, dict):
                 for k in obs_next.keys():
                     obs_next[k][i] = obs_i[k]

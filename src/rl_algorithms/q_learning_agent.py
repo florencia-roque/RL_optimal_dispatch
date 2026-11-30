@@ -28,6 +28,13 @@ class QLearningAgent:
     Clase para entrenar y evaluar Q-Learning tabular en el entorno Hydro-Thermal Tabular.
     """
     def __init__(self, modo="ql", deterministico=0, seed=None):
+        """Create a tabular agent.
+
+        Args:
+            modo: Algorithm label used when naming saved artifacts.
+            deterministico: ``1`` selects deterministic inflows.
+            seed: Optional environment random seed.
+        """
         self.alg = modo
         self.env = None
         self.Q = None
@@ -35,6 +42,14 @@ class QLearningAgent:
         self.seed = seed
 
     def train(self, total_episodes=3000, hparams=None, trial=None):
+        """Train a Q-table and save it under the configured results directory.
+
+        Args:
+            total_episodes: Number of episodes to train.
+            hparams: Accepted for compatibility with the tuning interface;
+                the current training implementation uses fixed hyperparameters.
+            trial: Optional Optuna trial used to report rewards and prune runs.
+        """
         print("Comienzo de entrenamiento Q-learning...")
         t0 = time.perf_counter()
 
@@ -127,6 +142,15 @@ class QLearningAgent:
         print(f"Entrenamiento Q-learning completado en {dt:.2f} minutos")
 
     def load(self, qtable_path: Path, mode_eval="historico"):
+        """Load a saved Q-table and construct its evaluation environment.
+
+        Args:
+            qtable_path: Path to the saved ``.npy`` table.
+            mode_eval: Stochastic evaluation inflow mode.
+
+        Returns:
+            The initialized evaluation environment.
+        """
         print(f"Cargando Q-table desde {qtable_path}...")
         self.Q = load_q_table(qtable_path)
         print("Q-table cargada.")
@@ -135,6 +159,18 @@ class QLearningAgent:
         return self.env
 
     def evaluate(self, n_eval_episodes=114, num_pasos=None, mode_eval="historico", eval_seed=None, multiple_seeds=False):
+        """Evaluate the greedy policy and save summary and scenario CSV files.
+
+        Args:
+            n_eval_episodes: Number of evaluation episodes.
+            num_pasos: Maximum steps per episode; defaults to the environment horizon.
+            mode_eval: Stochastic evaluation inflow mode.
+            eval_seed: Optional seed for evaluation.
+            multiple_seeds: Mark the output as part of a multi-seed run.
+
+        Returns:
+            Per-time-step average results and all collected step records.
+        """
         if self.env is None or self.Q is None:
             raise RuntimeError("Primero cargar o entrenar el agente Q-learning.")
 
@@ -223,7 +259,16 @@ class QLearningAgent:
         mode_eval="historico",
         seeds=None
     ): 
-        
+        """Evaluate the greedy policy for each supplied seed and aggregate results.
+
+        Args:
+            n_eval_episodes: Number of episodes to run for each seed.
+            mode_eval: Stochastic evaluation inflow mode.
+            seeds: Required collection of evaluation seeds.
+
+        Returns:
+            Aggregated average results and step records across seeds.
+        """
         resultados = {}
         if seeds is None: 
             raise ValueError("Se debe proporcionar una lista de semillas para la evaluación múltiple.")

@@ -10,6 +10,7 @@ import unicodedata
 
 # Función para normalizar nombres de columnas
 def normalizar_columna(col):
+    """Normalize a spreadsheet column label to lowercase ASCII snake case."""
     col = col.lower().replace(" ", "_")
     col = ''.join(c for c in unicodedata.normalize('NFD', col) if unicodedata.category(c) != 'Mn')
     return col

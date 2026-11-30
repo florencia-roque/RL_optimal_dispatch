@@ -19,6 +19,7 @@ class OneHotFlattenObs(gym.ObservationWrapper):
     """
 
     def __init__(self, env: gym.Env):
+        """Configure a flat float observation from the source Dict space."""
         super().__init__(env)
 
         inner = env.unwrapped
@@ -32,6 +33,7 @@ class OneHotFlattenObs(gym.ObservationWrapper):
         )
 
     def observation(self, obs):
+        """Encode volume, hydrology, and time as normalized/one-hot features."""
         v = float(obs["volumen"])
         v_norm = v / self._vmax
 
@@ -51,6 +53,13 @@ class TimeFeatureWrapper(gym.Wrapper):
     """
     
     def __init__(self, env, max_steps=156, test_mode=False): 
+        """Append normalized remaining time to a flat Box observation.
+
+        Args:
+            env: Environment with a one-dimensional Box observation space.
+            max_steps: Episode length when no ``TimeLimit`` wrapper is present.
+            test_mode: Keep the time feature fixed at one for special test runs.
+        """
         # Actualizado a gymnasium.spaces.Box
         assert isinstance(env.observation_space, gym.spaces.Box)
         
@@ -72,11 +81,13 @@ class TimeFeatureWrapper(gym.Wrapper):
         self._test_mode = test_mode
 
     def reset(self, **kwargs):
+        """Reset the wrapped environment and restart the time feature."""
         self._current_step = 0
         obs, info = self.env.reset(**kwargs)
         return self._get_obs(obs), info
 
     def step(self, action):
+        """Step the wrapped environment and update the remaining-time feature."""
         self._current_step += 1
         obs, reward, terminated, truncated, info = self.env.step(action)
         return self._get_obs(obs), reward, terminated, truncated, info

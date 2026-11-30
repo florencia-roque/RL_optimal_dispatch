@@ -14,6 +14,13 @@ class TrialPruningCallback(BaseCallback):
     """
 
     def __init__(self, trial: optuna.trial.Trial, monitor: str = "rollout/ep_rew_mean", verbose: int = 0):
+        """Create a callback that reports rollout metrics to an Optuna trial.
+
+        Args:
+            trial: Active Optuna trial to report and potentially prune.
+            monitor: Stable-Baselines3 logger key to observe.
+            verbose: Callback verbosity level.
+        """
         super().__init__(verbose)
         self.trial = trial
         self.monitor = monitor
@@ -39,6 +46,13 @@ class TrialPruningCallback(BaseCallback):
 
 class HyperparameterTuner:
     def __init__(self, alg, deterministico=0, seed=42):
+        """Configure an Optuna study and create its CSV output location.
+
+        Args:
+            alg: Agent identifier (``"ppo"``, ``"a2c"``, or ``"ql"``).
+            deterministico: ``1`` selects deterministic inflows.
+            seed: Seed passed to constructed agents.
+        """
         self.alg = alg
         self.deterministico = deterministico
         self.seed = seed
@@ -46,6 +60,7 @@ class HyperparameterTuner:
         self.log_file.parent.mkdir(parents=True, exist_ok=True)
 
     def objective(self, trial):
+        """Train and validate one trial; return negative mean thermal cost."""
         # Sugerir Hiperparámetros
         hparams = self._get_suggestions(trial)
 
@@ -117,6 +132,11 @@ class HyperparameterTuner:
         df.to_csv(self.log_file, mode='a', header=not self.log_file.exists(), index=False)
 
     def tune(self, n_trials=50):
+        """Run a maximizing Optuna study with median pruning.
+
+        Args:
+            n_trials: Number of trials to execute.
+        """
         # Pruning (MedianPruner detiene trials por debajo de la mediana)
         study = optuna.create_study(
             direction="maximize", 

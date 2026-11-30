@@ -24,6 +24,11 @@ def promedio_redondeado(series):
 
 class AverageSeeds:
     def main(algoritmo):
+        """Aggregate saved stochastic Markov evaluation CSVs across seed runs.
+
+        Args:
+            algoritmo: Algorithm directory name (``"ppo"``, ``"a2c"``, or ``"ql"``).
+        """
     
         fecha_hora = timestamp()
         mode_tag_str = mode_tag(0, "markov",multiple_seeds=True)

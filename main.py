@@ -19,6 +19,7 @@ EVAL_SEED_ARRAY = [7684, 4355, 1807, 4667, 1210, 8187, 5907, 3030, 1919, 3975, 5
                     3781, 2418, 8510, 3185, 8711, 7123]
 
 def parse_args() -> argparse.Namespace:
+    """Parse command-line options for training, evaluation, and tuning."""
     parser = argparse.ArgumentParser(
         description="Entrenamiento / Evaluación de RL para despacho hidro-térmico."
     )
@@ -44,7 +45,11 @@ def parse_args() -> argparse.Namespace:
 
     # Paralelismo (entrenamiento PPO/A2C y evaluación sliding)
     parser.add_argument("--n-envs", type=int, default=8)
-    parser.add_argument("--a2c-dummy", action="store_true")
+    parser.add_argument(
+        "--a2c-dummy",
+        action="store_true",
+        help="Legacy option; A2C training currently uses DummyVecEnv either way",
+    )
 
     # Argumento opcional para el número de pruebas de Optuna
     parser.add_argument("--n-trials", type=int, default=50, help="Número de pruebas para Optuna")
@@ -52,6 +57,7 @@ def parse_args() -> argparse.Namespace:
     return parser.parse_args()
 
 def main() -> None:
+    """Run the experiment selected by the command-line arguments."""
     args = parse_args()
     print(f"Algoritmo: {args.alg}, Modo de ejecución: {args.mode}")
 
